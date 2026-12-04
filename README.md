@@ -1,4 +1,4 @@
-## rocky-homelab
+# rocky-homelab
 
 Unattended **Rocky Linux 10.2** install. A Kickstart file is baked into a bootable ISO with `mkksiso`. After the install, a first-boot script hardens the system and logs every step. A separate script handles encrypted, deduplicated backups with restic.
 
