@@ -3,6 +3,7 @@
 Unattended **Rocky Linux 10.2** install. A Kickstart file is baked into a bootable ISO with `mkksiso`. After the install, a first-boot script hardens the system and logs every step. A separate script handles encrypted, deduplicated backups with restic.
 
 Rocky Linux is a community RHEL-compatible distribution.
+<img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/6984c66e-dae3-478a-b24f-6e6e3c282b2d" />
 
 ## What it does
 
