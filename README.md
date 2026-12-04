@@ -188,7 +188,6 @@ I check it with `getfacl fstab`. The named entries win over `other`, so `other::
 ### 2. systemd service and timer
 
 **Task:** `pulse.service` (oneshot, runs `/usr/bin/logger tmr`) and `pulse.timer` that fires it every 15 minutes. Units go in `/etc/systemd/system`, timer enabled now and at boot.
-<img width="714" height="518" alt="systemd_timer_collage" src="https://github.com/user-attachments/assets/0323ba35-9ed3-4bdd-8c59-67460b94fc61" />
 Copying an existing service and timer from `/etc/systemd/system` and editing them is faster than remembering the syntax.
 
 ```ini
