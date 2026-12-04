@@ -1,5 +1,3 @@
-<img width="587" height="132" alt="add_swap_task3" src="https://github.com/user-attachments/assets/dc635eff-53da-4922-af52-4141769c6f57" /># rocky-homelab
-
 Unattended **Rocky Linux 10.2** install. A Kickstart file is baked into a bootable ISO with `mkksiso`. After the install, a first-boot script hardens the system and logs every step. A separate script handles encrypted, deduplicated backups with restic.
 
 Rocky Linux is a community RHEL-compatible distribution.
