@@ -1,4 +1,4 @@
-# rocky-homelab
+<img width="587" height="132" alt="add_swap_task3" src="https://github.com/user-attachments/assets/dc635eff-53da-4922-af52-4141769c6f57" /># rocky-homelab
 
 Unattended **Rocky Linux 10.2** install. A Kickstart file is baked into a bootable ISO with `mkksiso`. After the install, a first-boot script hardens the system and logs every step. A separate script handles encrypted, deduplicated backups with restic.
 
@@ -167,59 +167,32 @@ Restoring with `--target /` overwrites live files, so only do that when you real
 
 ## RHCSA practice notes
 
-Notes from tasks I completed in an RHCSA practice simulator, kept here as quick reference. Commands are run as root (or with `sudo`). Each task has the goal, the commands, and a way to verify the result.
+Some tasks I worked through in an RHCSA practice simulator. Just the commands that worked, plus the small mistakes I don't want to repeat.
 
-| # | Task | Key tools |
-|---|------|-----------|
-| 1 | Permissions and ACLs on a copy of `/etc/fstab` | `chown`, `chmod`, `setfacl`, `getfacl` |
-| 2 | systemd service and timer that run every 15 minutes | `systemctl`, unit files |
-| 3 | Add 512 MiB of swap on a spare disk | `lsblk`, `parted`, `mkswap`, `swapon` |
-| 4 | Recover a lost root password | GRUB, `passwd`, SELinux autorelabel |
+### 1. ACLs on a copy of fstab
 
-### 1. File permissions and ACLs
-
-**Goal:** copy `/etc/fstab` to `/var/tmp/fstab`, then make sure that:
-
-- it is owned by `root:root`
-- nobody can execute it
-- user `frank` can read and write it
-- user `grace` has no access at all
-- all other users (current and future) can read it
+**Task:** copy `/etc/fstab` to `/var/tmp/fstab`. It must be `root:root`, not executable by anyone, readable and writable by `frank`, completely off limits for `grace`, and readable by everybody else, including users created later.
 
 ```bash
 cp /etc/fstab /var/tmp/fstab
 cd /var/tmp
 chown root:root fstab
-chmod ugo-x fstab               # remove execute for everyone
-setfacl -m u:frank:rw- fstab    # frank: read + write
-setfacl -m u:grace:--- fstab    # grace: nothing
-chmod o+r fstab                 # everyone else: read
+chmod ugo-x fstab
+setfacl -m u:frank:rw- fstab
+setfacl -m u:grace:--- fstab
+chmod o+r fstab
 ```
 
-**Verify:**
-
-```bash
-getfacl fstab
-```
-
-Expected entries: `user::rw-`, `user:frank:rw-`, `user:grace:---`, `group::r--`, `mask::rw-`, `other::r--`.
-
-**Notes:**
-
-- Named ACL entries (`u:frank`, `u:grace`) take priority over the `other` permissions for those two users, so `other::r--` only applies to everyone else, including users created later.
-- A default ACL is not needed here. Default ACLs only apply to directories and control what new files inside them inherit.
-- `ls -l` shows a `+` after the permission bits when a file has an ACL.
-- Changing the group permission bits with `chmod g...` on a file that has an ACL changes the **mask**, which can silently limit `frank`'s effective access. Only touch the `o` bits here.
+I check it with `getfacl fstab`. The named entries win over `other`, so `other::r--` only applies to everyone else. One thing to watch: running `chmod g...` after `setfacl` changes the mask, not the group, so stick to the `o` bits.
 
 ### 2. systemd service and timer
 
-**Goal:** create `pulse.service` (`Type=oneshot`, runs `/usr/bin/logger tmr`) and `pulse.timer` that triggers it every 15 minutes. Both go in `/etc/systemd/system`, and the timer must be active now and at boot.
-
-Tip: copy an existing service and timer from `/etc/systemd/system` to get the syntax right, then edit them. `man systemd.timer` also has examples.
-
-`/etc/systemd/system/pulse.service`
+**Task:** `pulse.service` (oneshot, runs `/usr/bin/logger tmr`) and `pulse.timer` that fires it every 15 minutes. Units go in `/etc/systemd/system`, timer enabled now and at boot.
+<img width="714" height="518" alt="systemd_timer_collage" src="https://github.com/user-attachments/assets/0323ba35-9ed3-4bdd-8c59-67460b94fc61" />
+Copying an existing service and timer from `/etc/systemd/system` and editing them is faster than remembering the syntax.
 
 ```ini
+# pulse.service
 [Unit]
 Description=Pulse logger service
 
@@ -228,9 +201,8 @@ Type=oneshot
 ExecStart=/usr/bin/logger tmr
 ```
 
-`/etc/systemd/system/pulse.timer`
-
 ```ini
+# pulse.timer
 [Unit]
 Description=Run pulse.service every 15 minutes
 
@@ -243,108 +215,55 @@ Unit=pulse.service
 WantedBy=timers.target
 ```
 
-Enable and start:
-
 ```bash
 systemctl daemon-reload
 systemctl enable --now pulse.timer
 ```
 
-**Verify:**
+Gotcha: `OnUnitActiveSec` alone has nothing to count from if the service never ran, so I add `OnBootSec` for the first run. `OnCalendar=*:0/15` also works.
+
+### 3. Add 512 MiB of swap
+
+**Task:** use the spare disk, make the swap active now and on every boot, and leave the existing swap alone.
+<img width="587" height="132" alt="add_swap_task3" src="https://github.com/user-attachments/assets/cae5e71d-8139-448a-a2dc-a40fe8cb7e1f" />
 
 ```bash
-systemd-analyze verify /etc/systemd/system/pulse.service /etc/systemd/system/pulse.timer
-systemctl is-enabled pulse.timer
-systemctl list-timers pulse.timer
-systemctl start pulse.service                 # run it once by hand
-journalctl -u pulse.service --since "10 min ago"
-```
-
-**Notes:**
-
-- `OnUnitActiveSec` counts from the last time the service ran. If the service never ran, the timer has nothing to count from, so pair it with `OnBootSec` (or `OnActiveSec`) for the first run.
-- Alternative with a fixed schedule: `OnCalendar=*:0/15` (every 15 minutes on the clock). `Persistent=true` only matters with `OnCalendar`.
-- `Requires=` and `Wants=` take unit names, not file paths. To check that a binary exists, use `ConditionPathExists=/usr/bin/logger` in `[Unit]`.
-- Always run `systemctl daemon-reload` after creating or editing unit files.
-
-### 3. Add swap on a spare disk
-
-**Goal:** add 512 MiB of swap using a new partition on the unused disk. It must be active now and enabled at every boot. Do not touch the existing swap.
-
-```bash
-lsblk -f        # find the disk with no partitions or filesystems (here /dev/sda)
+lsblk -f                         # find the empty disk (/dev/sda for me)
 parted /dev/sda
 (parted) mktable gpt
 (parted) mkpart swap1 linux-swap 1MiB 513MiB
 (parted) quit
-```
-
-One-line version:
-
-```bash
-parted -s /dev/sda mklabel gpt mkpart swap1 linux-swap 1MiB 513MiB
-```
-
-Format it, add it to `/etc/fstab`, then activate:
-
-```bash
-mkswap /dev/sda1                 # prints the UUID (or use: blkid /dev/sda1)
-echo "UUID=<uuid-from-mkswap> none swap defaults,nofail 0 0" >> /etc/fstab
+mkswap /dev/sda1                 # prints the UUID
+echo "UUID=<uuid> none swap defaults,nofail 0 0" >> /etc/fstab
 systemctl daemon-reload
-swapon -a                        # activates everything in fstab that is not active yet
+swapon -a
+swapon --show                    # new 512M partition should be listed
 ```
 
-**Verify:**
+What I got wrong at first:
+
+- I ran `swapon -a` before adding the fstab line, so nothing got activated. The fstab entry comes first.
+- On GPT, the first argument of `mkpart` is just a name, not the device.
+- `1M`-`513M` is 512 MB, not 512 MiB. Use `MiB`.
+
+### 4. Reset a lost root password
+
+**Task:** root password is unknown, reset it from the VM console (SSH won't work for this).
+<img width="606" height="210" alt="recover_root_password" src="https://github.com/user-attachments/assets/365ccc87-8e03-4480-bc99-262f89bfe5fa" />
+
+Method A, the one I used:
+
+1. Reboot, press `e` in GRUB.
+2. Add ` rw init=/bin/sh` to the end of the `linux` line, then `Ctrl-X`.
+3. In the shell:
 
 ```bash
-swapon --show        # old swap + the new 512M partition
-free -h
-findmnt --verify     # checks fstab for mistakes
-```
-
-**Notes:**
-
-- `mktable gpt` wipes the partition table, so only run it on the empty disk you identified with `lsblk`.
-- With GPT, the first argument of `mkpart` is the partition **name**, not the device. The device is chosen by `parted /dev/sda`.
-- Use `MiB` units. `1M` to `513M` is 512 MB (decimal), slightly less than 512 MiB.
-- Add the fstab line **before** `swapon -a`. That command only activates swap listed in `/etc/fstab`.
-- Using the UUID in `/etc/fstab` keeps working if the device name changes between boots.
-
-### 4. Recover a lost root password
-
-**Goal:** the root password is unknown. Reset it from the VM **console** (not over SSH).
-
-**Method A: `init=/bin/sh`**
-
-1. Reboot and press `e` on the GRUB menu.
-2. Go to the line that starts with `linux` and append ` rw init=/bin/sh` at the end.
-3. Press `Ctrl-X` to boot with the edited line.
-4. In the shell that opens:
-
-```bash
-mount -o remount,rw /        # only needed if the root filesystem is still read-only
-passwd root                  # type the new password twice
-touch /.autorelabel          # SELinux relabels all files on the next boot
-exec /sbin/init              # continue a normal boot
-```
-
-**Method B: `rd.break` (classic method)**
-
-1. Reboot, press `e`, append ` rd.break` to the `linux` line, press `Ctrl-X`.
-2. In the emergency shell:
-
-```bash
-mount -o remount,rw /sysroot
-chroot /sysroot
+mount -o remount,rw /       # only if root is still read-only
 passwd root
 touch /.autorelabel
-exit
-exit                         # the system continues booting
+exec /sbin/init
 ```
 
-**Notes:**
+Method B, the classic one: add ` rd.break` instead, then `mount -o remount,rw /sysroot`, `chroot /sysroot`, `passwd root`, `touch /.autorelabel`, and `exit` twice.
 
-- The root filesystem is at `/sysroot` only in method B. In method A it is already mounted at `/`.
-- Skipping `touch /.autorelabel` on an SELinux-enforcing system can leave you unable to log in, because the edited `/etc/shadow` has the wrong context.
-- The first boot after this takes longer (relabel), and the machine may reboot once on its own.
-- Changes made in the GRUB editor are temporary and are lost on the next reboot.
+Don't forget `touch /.autorelabel`. Without it SELinux can block the login afterwards. The first boot is slow because of the relabel, that's normal.
