@@ -168,7 +168,7 @@ Restoring with `--target /` overwrites live files, so only do that when you real
 
 ## RHCSA practice notes
 
-Some tasks I worked through in an RHCSA practice simulator. Just the commands that worked, plus the small mistakes I don't want to repeat.
+These are some tasks I worked through in an RHCSA mock exam. Just the commands that worked, plus the small mistakes I don't want to repeat.
 
 ### 1. ACLs on a copy of fstab
 
@@ -183,8 +183,6 @@ setfacl -m u:frank:rw- fstab
 setfacl -m u:grace:--- fstab
 chmod o+r fstab
 ```
-
-I check it with `getfacl fstab`. The named entries win over `other`, so `other::r--` only applies to everyone else. One thing to watch: running `chmod g...` after `setfacl` changes the mask, not the group, so stick to the `o` bits.
 
 ### 2. systemd service and timer
 
@@ -220,8 +218,6 @@ systemctl daemon-reload
 systemctl enable --now pulse.timer
 ```
 
-Gotcha: `OnUnitActiveSec` alone has nothing to count from if the service never ran, so I add `OnBootSec` for the first run. `OnCalendar=*:0/15` also works.
-
 ### 3. Add 512 MiB of swap
 
 **Task:** use the spare disk, make the swap active now and on every boot, and leave the existing swap alone.
@@ -245,6 +241,7 @@ What I got wrong at first:
 - I ran `swapon -a` before adding the fstab line, so nothing got activated. The fstab entry comes first.
 - On GPT, the first argument of `mkpart` is just a name, not the device.
 - `1M`-`513M` is 512 MB, not 512 MiB. Use `MiB`.
+-I nowadays prefer to use fdisk /dev/sda
 
 ### 4. Reset a lost root password
 
@@ -263,7 +260,5 @@ passwd root
 touch /.autorelabel
 exec /sbin/init
 ```
-
-Method B, the classic one: add ` rd.break` instead, then `mount -o remount,rw /sysroot`, `chroot /sysroot`, `passwd root`, `touch /.autorelabel`, and `exit` twice.
 
 Don't forget `touch /.autorelabel`. Without it SELinux can block the login afterwards. The first boot is slow because of the relabel, that's normal.
