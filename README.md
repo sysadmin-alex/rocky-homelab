@@ -64,7 +64,7 @@ Tested in a VM with a 23 GB SATA disk, 2.6 GB RAM, 4 CPU cores and NAT networkin
 
 ### Install
 
-| Hands-free setup | Post-install script execution |
+| Hands-free setup | Fresh-Install |
 |:---:|:---:|
 | <img src="https://github.com/user-attachments/assets/b333b75a-de3c-4d21-a6fd-9b25248dc13f" alt="Hands-free Kickstart install" width="100%"> | <img src="https://github.com/user-attachments/assets/0ae933c5-2e4b-4373-93cd-016a5ff569b3" alt="setup.sh fetched and executed from %post" width="100%"> |
 
