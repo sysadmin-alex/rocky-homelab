@@ -1,16 +1,30 @@
-- hosts: all
+---
+- name: Run OpenSCAP CIS Level 1 compliance scan
+  hosts: mon
   become: true
+  vars:
+    stage: after
+
   tasks:
-    - dnf:
-        name: [openscap-scanner, scap-security-guide]
-    - command: >
+    - name: Install OpenSCAP scanner and security guide
+      ansible.builtin.dnf:
+        name:
+          - openscap-scanner
+          - scap-security-guide
+        state: present
+
+    - name: Run CIS Server Level 1 evaluation
+      ansible.builtin.command: >
         oscap xccdf eval
         --profile xccdf_org.ssgproject.content_profile_cis_server_l1
         --report /root/{{ stage }}.html
-        /usr/share/xml/scap/ssg/content/ssg-rl9-ds.xml
+        /usr/share/xml/scap/ssg/content/ssg-rl10-ds.xml
       register: scan
       failed_when: scan.rc not in [0, 2]
-    - fetch:
-        src: /root/{{ stage }}.html
-        dest: reports/{{ inventory_hostname }}-{{ stage }}.html
+      changed_when: false
+
+    - name: Fetch HTML report to Ansible controller
+      ansible.builtin.fetch:
+        src: "/root/{{ stage }}.html"
+        dest: "reports/{{ inventory_hostname }}-{{ stage }}.html"
         flat: true
