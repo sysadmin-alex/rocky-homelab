@@ -1,0 +1,14 @@
+---
+- name: Deploy sysctl config
+  ansible.builtin.template:
+    src: templates/99-network-hardening.conf
+    dest: /etc/sysctl.d/99-network-hardening.conf
+    owner: root
+    group: root
+    mode: "0644"
+  register: sysctl_conf
+
+- name: Apply sysctl changes
+  ansible.builtin.command:
+    cmd: sysctl --system
+  when: sysctl_conf.changed

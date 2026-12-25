@@ -1,0 +1,13 @@
+---
+- name: Create /var/log/journal directory
+  ansible.builtin.file:
+    path: /var/log/journal
+    state: directory
+    owner: root
+    group: systemd-journal
+    mode:  "2755"
+
+- name: Flush journald
+  ansible.builtin.command:
+    cmd: journalctl --flush
+  changed_when: true

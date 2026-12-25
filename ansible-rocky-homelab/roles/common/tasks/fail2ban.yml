@@ -1,0 +1,26 @@
+---
+- name: Install fail2ban
+  ansible.builtin.dnf:
+    name: fail2ban
+    state: present
+
+- name: Deploy fail2ban jail.local
+  ansible.builtin.template:
+    src: templates/jail.local.j2
+    dest: /etc/fail2ban/jail.local
+    owner: root
+    group: root
+    mode: "0644"
+  register: jail_config
+
+- name: Restart fail2ban if conf changed
+  ansible.builtin.systemd:
+    name: fail2ban
+    state: restarted
+  when: jail_config.changed
+
+- name: Make sure fail2ban is enabled now
+  ansible.builtin.systemd:
+    name: fail2ban
+    state: started
+    enabled: true

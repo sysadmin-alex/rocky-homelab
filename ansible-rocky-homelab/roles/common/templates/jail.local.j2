@@ -1,0 +1,10 @@
+# {{ ansible_managed }}
+
+[DEFAULT]
+ignoreip = {{ fail2ban_ignoreip | default('127.0.0.1/8 ::1') }}
+bantime  = {{ fail2ban_bantime | default('1h') }}
+maxretry = {{ fail2ban_maxretry | default(5) }}
+backend  = systemd
+
+[sshd]
+enabled=true
