@@ -1,0 +1,8 @@
+---
+collections:
+  - name: ansible.posix
+  - name: community.general
+  - name: community.postgresql
+  - name: community.docker
+  - name: prometheus.prometheus
+  - name: grafana.grafana

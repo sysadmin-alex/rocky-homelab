@@ -5,7 +5,7 @@
     state: directory
     owner: root
     group: systemd-journal
-    mode: "2755"
+    mode: '2755'
 
 - name: Flush journald
   ansible.builtin.command:

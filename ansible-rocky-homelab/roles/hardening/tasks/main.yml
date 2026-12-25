@@ -1,0 +1,7 @@
+---
+- ansible.builtin.import_tasks: selinux.yml
+- ansible.builtin.import_tasks: dnf_automatic.yml
+- ansible.builtin.import_tasks: fail2ban.yml
+- ansible.builtin.import_tasks: journal.yml
+- ansible.builtin.import_tasks: sysctl_hardening.yml
+- ansible.builtin.import_tasks: ssh.yml

@@ -1,0 +1,6 @@
+---
+- name: Harden all servers
+  hosts: all
+  become: true
+  roles:
+    - hardening
