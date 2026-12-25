@@ -4,3 +4,15 @@
   become: true
   roles:
     - hardening
+
+- name: Create log server
+  hosts: log
+  become: true
+  roles:
+    - log_server
+
+- name: Send remote logs (All)
+  hosts: all
+  become: true
+  roles:
+    - log_client

@@ -4,5 +4,4 @@ collections:
   - name: community.general
   - name: community.postgresql
   - name: community.docker
-  - name: prometheus.prometheus
-  - name: grafana.grafana
+  - name: community.mysql

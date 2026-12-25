@@ -1,0 +1,5 @@
+---
+- ansible.builtin.import_tasks: install_rsyslog.yml
+- ansible.builtin.import_tasks: create_remote_dir.yml
+- ansible.builtin.import_tasks: rsyslog_drop_in.yml
+- ansible.builtin.import_tasks: restart_rsyslog.yml

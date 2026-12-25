@@ -1,0 +1,4 @@
+---
+- ansible.builtin.import_tasks: install_rsyslog.yml
+- ansible.builtin.import_tasks: drop_in_rsyslog.yml
+- ansible.builtin.import_tasks: restart_rsyslog.yml

@@ -1,0 +1,8 @@
+---
+- name: Config for forwarding logs
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/roles/log_client/templates/00-forward-logs.conf"
+    dest: /etc/rsyslog.d/00-forward-logs.conf
+    owner: root
+    group: root
+    mode: '0644' 

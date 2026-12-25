@@ -1,0 +1,8 @@
+---
+- name: Config for remote rsyslog
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/roles/log_server/templates/10-remote-tcp.conf"
+    dest: /etc/rsyslog.d/10-remote-tcp.conf
+    owner: root
+    group: root
+    mode: '0644' 
