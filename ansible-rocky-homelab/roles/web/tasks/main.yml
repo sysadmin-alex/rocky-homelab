@@ -1,0 +1,39 @@
+---
+- ansible.builtin.dnf:
+    name: [httpd, php-fpm, php, php-mysqlnd]
+    state: present
+
+- ansible.posix.seboolean:
+    name: httpd_can_network_connect_db
+    state: true
+    persistent: true
+
+- community.general.sefcontext:
+    target: '/var/www/html/wp-content(/.*)?'
+    setype: httpd_sys_rw_content_t
+    state: present
+  register: wp_content_selinux
+
+- ansible.builtin.command: restorecon -iRv /var/www/html/wp-content
+  when: wp_content_selinux.changed
+
+- ansible.builtin.unarchive:
+    src: wordpress.tar.gz
+    dest: /var/www/html
+    extra_opts: [--strip-components=1]
+    owner: apache
+    group: apache
+    creates: /var/www/html/wp-settings.php
+
+- ansible.builtin.template:
+    src: wp-config.php.j2
+    dest: /var/www/html/wp-config.php
+    owner: apache
+    group: apache
+    mode: "0640"
+
+- ansible.builtin.systemd:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop: [php-fpm, httpd]

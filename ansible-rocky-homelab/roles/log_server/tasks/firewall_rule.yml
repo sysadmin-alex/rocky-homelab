@@ -1,0 +1,6 @@
+---
+- ansible.posix.firewalld:
+    port: 514/tcp
+    state: enabled
+    permanent: true
+    immediate: true

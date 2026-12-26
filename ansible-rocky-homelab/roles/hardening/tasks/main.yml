@@ -1,4 +1,5 @@
 ---
+- ansible.builtin.import_tasks: firewall.yml
 - ansible.builtin.import_tasks: selinux.yml
 - ansible.builtin.import_tasks: dnf_automatic.yml
 - ansible.builtin.import_tasks: fail2ban.yml

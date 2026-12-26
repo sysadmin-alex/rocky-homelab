@@ -1,0 +1,9 @@
+---
+- ansible.builtin.dnf:
+    name: [firewalld, python3-firewall]
+    state: present
+
+- ansible.builtin.systemd:
+    name: firewalld
+    state: started
+    enabled: true

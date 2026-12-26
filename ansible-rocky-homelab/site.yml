@@ -16,3 +16,15 @@
   become: true
   roles:
     - log_client
+
+- name: Setup remote database
+  hosts: db
+  become: true
+  roles:
+    - database
+
+- name: Setup WordPress w/ remote db
+  hosts: web
+  become: true
+  roles:
+    - web 

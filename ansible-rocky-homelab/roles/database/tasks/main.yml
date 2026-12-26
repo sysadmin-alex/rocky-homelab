@@ -1,0 +1,42 @@
+---
+- ansible.builtin.dnf:
+    name:
+      - mariadb-server
+      - python3-PyMySQL
+    state: latest
+
+- ansible.builtin.systemd:
+    name: mariadb
+    state: started
+    enabled: true
+
+- community.mysql.mysql_db:
+    name: wordpress
+    login_unix_socket: /var/lib/mysql/mysql.sock
+
+- community.mysql.mysql_user:
+    name: wordpress
+    host: "{{ hostvars['web'].ansible_host }}"
+    password: "StrongPass123!"
+    priv: "wordpress.*:ALL"
+    login_unix_socket: /var/lib/mysql/mysql.sock
+  no_log: true
+
+- community.mysql.mysql_user:
+    name: ""
+    host_all: true
+    state: absent
+    login_unix_socket: /var/lib/mysql/mysql.sock
+
+- community.mysql.mysql_db:
+    name: test
+    state: absent
+    login_unix_socket: /var/lib/mysql/mysql.sock
+
+- ansible.posix.firewalld:
+    rich_rule: >-
+      rule family="ipv4" source address="{{ hostvars['web'].ansible_host }}/32"
+      port port="3306" protocol="tcp" accept
+    state: enabled
+    permanent: true
+    immediate: true

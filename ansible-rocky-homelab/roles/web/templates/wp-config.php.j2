@@ -1,0 +1,28 @@
+<?php
+// {{ ansible_managed }}
+
+define( 'DB_NAME', 'wordpress' );
+define( 'DB_USER', 'wordpress' );
+define( 'DB_PASSWORD', 'StrongPass123!' );
+define( 'DB_HOST', '{{ hostvars["db"].ansible_host }}' );
+define( 'DB_CHARSET', 'utf8mb4' );
+define( 'DB_COLLATE', '' );
+
+// Keys and salts (hardcoded, lab only)
+define( 'AUTH_KEY', '8J0Je93thR9KV8FYx52BS9TY0s2yPAfxlnAsbVvWSUPsoG45VuNKSVVUL8SeOhR2' );
+define( 'SECURE_AUTH_KEY', 'iEZArtIl3DKEte5SYKuGmMtWvmkNWGw9DQrvErfoKgg7xHv4vcs2uWVTzTnPs3pB' );
+define( 'LOGGED_IN_KEY', 'anj31SbdFrwlzXRHGTidD21WWmCSl0Z3xHZBlM8zzIT8zhTwcsBrTj8IgOBzS9QU' );
+define( 'NONCE_KEY', '3hk07kFvRhcLCXZHxyE0wh483DZFg7UG4aJSiWwWlFr978iC1oWLLHWwjkmkVY0r' );
+define( 'AUTH_SALT', 'lrsJfuuXg3gW59gDIo8XWZc03QY9ViRHU4tT4K2SNByMDWAK4tWJXUbsbJdUUc7f' );
+define( 'SECURE_AUTH_SALT', 'huPJ6nbwscVt2d1csRixFazaOBkI2Re2SkaEM0M6MAo9Yf2KbFJMxL56n0Gbb3gB' );
+define( 'LOGGED_IN_SALT', 'kv6tLhAonGIt0auagHdEd5joJGhfAGMySpUI4fnbPO6pSIcYuLrZejPVxNRkhKep' );
+define( 'NONCE_SALT', '8gd3nGJ23BbBsY0eLyTWu2i8drkCkgl8YSGbluNUylTXvLncV2NsfOmjvNllx39f' );
+
+$table_prefix = 'wp_';
+
+define( 'WP_DEBUG', false );
+
+if ( ! defined( 'ABSPATH' ) ) {
+wordpress.tar.gz define( 'ABSPATH', __DIR__ . '/' );
+}
+require_once ABSPATH . 'wp-settings.php';
