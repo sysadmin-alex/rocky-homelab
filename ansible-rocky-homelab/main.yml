@@ -12,7 +12,7 @@
     - log_server
 
 - name: Send remote logs (All)
-  hosts: all
+  hosts: web, db
   become: true
   roles:
     - log_client

@@ -37,3 +37,10 @@
     state: started
     enabled: true
   loop: [php-fpm, httpd]
+
+- ansible.posix.firewalld:
+    zone: public
+    service: http
+    permanent: true
+    immediate: true
+    state: enabled
