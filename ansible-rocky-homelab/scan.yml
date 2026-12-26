@@ -1,6 +1,6 @@
 ---
 - name: Run OpenSCAP CIS Level 1 compliance scan
-  hosts: mon
+  hosts: all
   become: true
   vars:
     stage: after
