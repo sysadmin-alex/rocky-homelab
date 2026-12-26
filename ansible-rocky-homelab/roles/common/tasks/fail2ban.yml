@@ -1,4 +1,14 @@
 ---
+- name: Install default repos
+  ansible.builtin.dnf:
+    name: rocky-repos
+    state: present
+
+- name: Install epel-release
+  ansible.builtin.dnf:
+    name: epel-release
+    state: present
+
 - name: Install fail2ban
   ansible.builtin.dnf:
     name: fail2ban
